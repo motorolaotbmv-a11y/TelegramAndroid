@@ -1,10 +1,12 @@
 name: Build YouGram APK
 
 on:
+  push:
+    branches: [yougram]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -38,10 +40,25 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon :TMessagesProj_App:assembleAfatDebug
 
+      - name: Prepare direct APK download
+        run: |
+          APK=$(find TMessagesProj_App/build/outputs/apk -type f -name '*.apk' | head -n 1)
+          test -n "$APK"
+          cp "$APK" YouGram.apk
+
+      - name: Publish latest YouGram APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: yougram-latest
+          name: YouGram latest build
+          prerelease: true
+          make_latest: true
+          files: YouGram.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: YouGram-APK
-          path: TMessagesProj_App/build/outputs/apk/**/*.apk
+          path: YouGram.apk
           if-no-files-found: error
           retention-days: 14
