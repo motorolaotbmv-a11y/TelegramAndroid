@@ -1,4 +1,4 @@
-name: Build YouGram APK
+name: Build YouGram APK # YouGram-only build
 
 on:
   push:
